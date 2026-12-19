@@ -90,6 +90,35 @@ class SafeTabularView:
         self._rows: tuple[dict[str, str], ...] = tuple(parsed_rows)
 
     @classmethod
+    def from_bytes(
+        cls,
+        data: bytes,
+        *,
+        max_bytes: int = 5_000_000,
+        delimiter: str = ",",
+        allowed_columns: Sequence[str] | None = None,
+        max_rows_scanned: int = 25_000,
+        max_cell_chars: int = 200,
+    ) -> SafeTabularView:
+        """Read size-limited UTF-8 data with an optional byte order mark."""
+        if max_bytes < 1:
+            raise ValueError("max_bytes must be >= 1")
+        if len(data) > max_bytes:
+            raise ValueError("Tabular input exceeds max_bytes.")
+        try:
+            csv_text = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            raise ValueError("Tabular input must be valid UTF-8.") from None
+
+        return cls(
+            csv_text,
+            delimiter=delimiter,
+            allowed_columns=allowed_columns,
+            max_rows_scanned=max_rows_scanned,
+            max_cell_chars=max_cell_chars,
+        )
+
+    @classmethod
     def from_tsv(
         cls,
         tsv_text: str,
