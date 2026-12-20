@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-20
+
+### Added
+- `mcp-hitl-guard --version` CLI flag reporting the installed package version with a source-checkout fallback (#61, #67, @exitliqllm).
+- Comprehensive `mcp-hitl-guard inspect` CLI regression suite covering malformed payloads, empty/unknown args, and `--help` output (#60, #68, @Ganeshredd).
+- Query-free Markdown record previews (`view.format_markdown(limit=...)`) on `SafeJsonlView` and `SafeTabularView` (#62, #69, @exitliqllm).
+- `SQLiteReplayStore.prune_expired()` and `SQLiteReplayStore.active_count()` maintenance helpers (#52, #70, @AnkitPandit120).
+
 ## [0.3.1] - 2026-12-18
 
 ### Added
