@@ -116,9 +116,63 @@ async def test_lifespan_scope_skips_context_factory_and_runs_app() -> None:
     async def app(scope: ASGIScope, receive: ASGIReceive, send: ASGISend) -> None:
         nonlocal app_called
         app_called = True
+        with pytest.raises(RuntimeError, match="No ScopeContext is available"):
+            current_scope_context()
 
     middleware = ScopeContextMiddleware(app, context_factory)
     await call_app(middleware, {"type": "lifespan"})
 
     assert called is False
     assert app_called is True
+
+
+@pytest.mark.parametrize("raises", [False, True])
+async def test_websocket_scope_context_is_restored(raises: bool) -> None:
+    expected = make_context("socket")
+    scopes: list[ASGIScope] = []
+
+    def factory(scope: ASGIScope) -> ScopeContext:
+        scopes.append(scope)
+        return expected
+
+    async def app(scope: ASGIScope, receive: ASGIReceive, send: ASGISend) -> None:
+        assert current_scope_context() == expected
+        if raises:
+            raise LookupError("socket failed")
+
+    middleware = ScopeContextMiddleware(app, factory)
+    scope = {"type": "websocket", "path": "/ws"}
+    if raises:
+        with pytest.raises(LookupError, match="socket failed"):
+            await call_app(middleware, scope)
+    else:
+        await call_app(middleware, scope)
+    assert scopes == [scope]
+    with pytest.raises(RuntimeError, match="No ScopeContext is available"):
+        current_scope_context()
+
+
+@pytest.mark.parametrize("raises", [False, True])
+async def test_nested_middleware_restores_outer_context(raises: bool) -> None:
+    outer = make_context("outer")
+    inner = make_context("inner")
+
+    async def inner_app(scope: ASGIScope, receive: ASGIReceive, send: ASGISend) -> None:
+        assert current_scope_context() == inner
+        if raises:
+            raise LookupError("inner failed")
+
+    nested = ScopeContextMiddleware(inner_app, lambda scope: inner)
+
+    async def outer_app(scope: ASGIScope, receive: ASGIReceive, send: ASGISend) -> None:
+        assert current_scope_context() == outer
+        if raises:
+            with pytest.raises(LookupError, match="inner failed"):
+                await nested(scope, receive, send)
+        else:
+            await nested(scope, receive, send)
+        assert current_scope_context() == outer
+
+    await call_app(ScopeContextMiddleware(outer_app, lambda scope: outer), {"type": "http"})
+    with pytest.raises(RuntimeError, match="No ScopeContext is available"):
+        current_scope_context()
