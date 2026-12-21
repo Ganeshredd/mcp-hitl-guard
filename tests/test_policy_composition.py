@@ -4,6 +4,8 @@ from collections.abc import Iterable
 from typing import cast
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from mcp_hitl_guard import (
     AccessPolicy,
@@ -53,6 +55,30 @@ def test_all_of_requires_every_child(first: bool, second: bool, expected: bool) 
 def test_any_of_requires_one_child(first: bool, second: bool, expected: bool) -> None:
     policy: AccessPolicy = AnyOfPolicy([FixedPolicy(first), FixedPolicy(second)])
     assert policy.is_allowed(CONTEXT, "approve") is expected
+
+
+@settings(derandomize=True, deadline=None)
+@given(decisions=st.lists(st.booleans(), min_size=1, max_size=30))
+def test_all_of_matches_all_for_nonempty_decisions(decisions: list[bool]) -> None:
+    children = [FixedPolicy(decision) for decision in decisions]
+    policy = AllOfPolicy(children)
+    assert policy.is_allowed(CONTEXT, "approve") is all(decisions)
+    visited = decisions.index(False) + 1 if False in decisions else len(decisions)
+    assert [child.calls for child in children] == (
+        [[(CONTEXT, "approve")]] * visited + [[]] * (len(decisions) - visited)
+    )
+
+
+@settings(derandomize=True, deadline=None)
+@given(decisions=st.lists(st.booleans(), min_size=1, max_size=30))
+def test_any_of_matches_any_for_nonempty_decisions(decisions: list[bool]) -> None:
+    children = [FixedPolicy(decision) for decision in decisions]
+    policy = AnyOfPolicy(children)
+    assert policy.is_allowed(CONTEXT, "approve") is any(decisions)
+    visited = decisions.index(True) + 1 if True in decisions else len(decisions)
+    assert [child.calls for child in children] == (
+        [[(CONTEXT, "approve")]] * visited + [[]] * (len(decisions) - visited)
+    )
 
 
 @pytest.mark.parametrize("composite", [AllOfPolicy, AnyOfPolicy])

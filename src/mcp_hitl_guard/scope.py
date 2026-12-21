@@ -78,6 +78,7 @@ def _child_allows(policy: AccessPolicy, context: ScopeContext, permission: str) 
 class AllOfPolicy:
     """Allow only if every sub-policy allows; stops at the first denial.
 
+    At least one sub-policy is required; an empty iterable raises ValueError.
     Sub-policies are captured at construction. A sub-policy that raises or returns
     anything other than ``True`` denies.
     """
@@ -92,6 +93,7 @@ class AllOfPolicy:
 class AnyOfPolicy:
     """Allow if any sub-policy allows; stops at the first grant.
 
+    At least one sub-policy is required; an empty iterable raises ValueError.
     Sub-policies are captured at construction. A sub-policy that raises or returns
     anything other than ``True`` denies and evaluation continues with the next one.
     """
