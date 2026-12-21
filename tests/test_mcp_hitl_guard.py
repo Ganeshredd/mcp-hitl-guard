@@ -320,3 +320,31 @@ def test_verify_and_redeem_rejects_non_ascii_token_segments() -> None:
                 workspace_id="ws_core",
                 actor_id="admin_1",
             )
+
+
+def test_confirmation_representations_hide_signed_token() -> None:
+    mgr = SignedConfirmationManager(SECRET, clock=FakeClock())
+    challenge = mgr.issue(
+        tool_name="approve_order",
+        arguments={"order": 17},
+        workspace_id="workspace-test",
+        actor_id="reviewer",
+    )
+    signature = challenge.token.rsplit(".", 1)[-1]
+    verified = mgr.verify_and_redeem(
+        challenge.token,
+        tool_name="approve_order",
+        arguments={"order": 17},
+        workspace_id="workspace-test",
+        actor_id="reviewer",
+    )
+    for approval in (challenge, verified):
+        for rendered in (repr(approval), str(approval)):
+            assert challenge.token not in rendered
+            assert signature not in rendered
+            assert "approve_order" in rendered
+            assert "workspace-test" in rendered
+            assert f"expires_at={challenge.expires_at!r}" in rendered
+
+    response = challenge.to_mcp_response(summary="Confirm order")
+    assert response["confirmation_token"] == challenge.token

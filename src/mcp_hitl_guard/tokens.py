@@ -11,7 +11,7 @@ import secrets
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 
@@ -77,7 +77,7 @@ class InMemoryReplayStore:
 class ConfirmationChallenge:
     """Issued human-in-the-loop challenge binding tool arguments, workspace, and actor."""
 
-    token: str
+    token: str = field(repr=False)
     tool_name: str
     workspace_id: str
     actor_id: str
