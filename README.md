@@ -94,6 +94,8 @@ view = SafeTabularView(
     max_cell_chars=120,
 )
 result = view.search("6204-2RS bearing", limit=5)
+payload = view.format_json("6204-2RS bearing", limit=5)
+preview = view.format_markdown(limit=5)
 # Formula prefixes (=, +, -, @) are neutralized and non-allowlisted columns are stripped.
 
 # The same query and limit can be rendered for a text tool response.
