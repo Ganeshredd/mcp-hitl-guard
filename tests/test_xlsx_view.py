@@ -1,4 +1,5 @@
 import io
+import json
 import sys
 import zipfile
 from collections.abc import Mapping, Sequence
@@ -125,3 +126,38 @@ def test_missing_openpyxl_explains_the_extra(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setitem(sys.modules, "openpyxl", None)
     with pytest.raises(ImportError, match=r"mcp-hitl-guard\[xlsx\]"):
         SafeXlsxView(data)
+
+
+def test_formatters_match_csv_and_keep_untrusted_cells_bounded() -> None:
+    from mcp_hitl_guard import SafeTabularView
+
+    data = [["na|me", "hidden"], ["`code`|x\ny", "secret"], ["@two", "secret"]]
+    view = SafeXlsxView(make_workbook({"S": data}), allowed_columns=["na|me"])
+    csv = SafeTabularView(
+        'na|me,hidden\n"`code`|x\ny",secret\n@two,secret\n', allowed_columns=["na|me"]
+    )
+    assert view.format_markdown(limit=1) == csv.format_markdown(limit=1)
+    assert view.format_markdown(limit=1).splitlines() == [
+        r"| na\|me |",
+        "| --- |",
+        r"| \`code\`\|x y |",
+    ]
+    assert view.format_json("", limit=1) == csv.format_json("", limit=1)
+    assert json.loads(view.format_json("", limit=1)) == {
+        "columns": ["na|me"],
+        "rows": [{"na|me": "`code`|x\ny"}],
+        "total_scanned": 2,
+        "truncated": True,
+    }
+    assert view.format_json("@two") == csv.format_json("@two")
+    assert json.loads(view.format_json("@two"))["rows"] == [{"na|me": "'@two"}]
+    assert view.format_markdown("absent") == csv.format_markdown("absent")
+
+
+@pytest.mark.parametrize("limit", [0, 101])
+def test_formatters_validate_search_limit(limit: int) -> None:
+    view = SafeXlsxView(sample())
+    with pytest.raises(ValueError, match="limit"):
+        view.format_json("", limit=limit)
+    with pytest.raises(ValueError, match="limit"):
+        view.format_markdown("", limit=limit)
