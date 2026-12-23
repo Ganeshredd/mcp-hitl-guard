@@ -1,3 +1,10 @@
+## Local confirmation quickstart
+
+After installing the package, run `python examples/quickstart.py` from the checkout.
+It uses no MCP SDK, network service or persistent data. The three output lines show
+that the unconfirmed call does not write, the confirmed call writes once, and replay
+is rejected. Approval is simulated; never treat this example as an authentication UI.
+
 # Purchase-order MCP server
 
 With Python 3.11+ and a checkout, run the example with the official Python MCP SDK:
