@@ -1,0 +1,43 @@
+name: Adapter proposal
+description: Propose an optional community integration.
+title: "adapter: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read the [Open Community Adapter Tracks](https://github.com/harsha6107/mcp-hitl-guard/blob/main/CONTRIBUTING.md#open-community-adapter-tracks-help-wanted--good-first-issue).
+        Core should remain free of required runtime dependencies.
+  - type: dropdown
+    id: track
+    attributes:
+      label: Adapter track
+      options:
+        - Replay store
+        - Policy engine
+        - MCP framework or transport
+        - Cryptography or auditability
+        - Attachment reader
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Proposed integration
+      description: Describe the interface, optional dependency and supported versions.
+    validations:
+      required: true
+  - type: textarea
+    id: failures
+    attributes:
+      label: Failure and security behavior
+      description: Explain denial or unavailable-service handling, credential boundaries and relevant replay or tenant isolation assumptions.
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Test plan
+      description: Include local or mock-based tests covering success and failure cases.
+    validations:
+      required: true
