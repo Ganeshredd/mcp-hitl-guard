@@ -1,0 +1,42 @@
+name: Bug report
+description: Report an ordinary reproducible bug (not a security vulnerability).
+title: "bug: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a suspected security vulnerability, use private reporting in the Security tab instead.
+        Redact signing keys, confirmation tokens, and private attachment data before posting.
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: "3.12.0"
+    validations:
+      required: true
+  - type: input
+    id: package-version
+    attributes:
+      label: mcp-hitl-guard version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include a small synthetic example, steps, and relevant error text.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
