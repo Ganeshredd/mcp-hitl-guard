@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a change to the library or documentation.
+title: "feat: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use case and problem
+      description: What are you trying to accomplish, and what is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the interface and expected outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: security-considerations
+    attributes:
+      label: Security and compatibility considerations
+      description: Describe trust boundaries, failure behavior and compatibility concerns. Do not include secrets or vulnerability details.
