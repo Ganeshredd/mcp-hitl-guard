@@ -10,7 +10,12 @@ from collections.abc import Sequence
 from datetime import date, datetime, time
 from typing import Any
 
-from mcp_hitl_guard.tabular import TabularSearchResult, sanitize_cell
+from mcp_hitl_guard.tabular import (
+    TabularSearchResult,
+    _format_result_json,
+    _format_result_markdown,
+    sanitize_cell,
+)
 
 # OOXML parts that carry executable or embedded content, or references to other
 # workbooks. A read-only search view never needs them, so their mere presence
@@ -256,3 +261,11 @@ class SafeXlsxView:
             total_scanned=len(self._rows),
             truncated=truncated,
         )
+
+    def format_json(self, query: str, *, limit: int = 10) -> str:
+        """Serialize the bounded search result, including columns and truncation."""
+        return _format_result_json(self.search(query, limit=limit))
+
+    def format_markdown(self, query: str = "", *, limit: int = 10) -> str:
+        """Render the bounded sanitized search result as a Markdown table."""
+        return _format_result_markdown(self.search(query, limit=limit))
