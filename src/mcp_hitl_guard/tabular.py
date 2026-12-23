@@ -165,16 +165,22 @@ class SafeTabularView:
 
     def format_json(self, query: str, *, limit: int = 10) -> str:
         """Serialize the bounded search result, including its columns and truncation flag."""
-        return json.dumps(asdict(self.search(query, limit=limit)), ensure_ascii=False)
+        return _format_result_json(self.search(query, limit=limit))
 
     def format_markdown(self, query: str = "", *, limit: int = 10) -> str:
         """Render the first `limit` sanitized rows, optionally filtered by `query`, as Markdown."""
-        result = self.search(query, limit=limit)
+        return _format_result_markdown(self.search(query, limit=limit))
 
-        def table_row(cells: Sequence[str]) -> str:
-            escaped = (" ".join(cell.splitlines()).translate(_MARKDOWN_ESCAPES) for cell in cells)
-            return "| " + " | ".join(escaped) + " |"
 
-        lines = [table_row(result.columns), "| " + " | ".join("---" for _ in result.columns) + " |"]
-        lines.extend(table_row([row[col] for col in result.columns]) for row in result.rows)
-        return "\n".join(lines)
+def _format_result_json(result: TabularSearchResult) -> str:
+    return json.dumps(asdict(result), ensure_ascii=False)
+
+
+def _format_result_markdown(result: TabularSearchResult) -> str:
+    def table_row(cells: Sequence[str]) -> str:
+        escaped = (" ".join(cell.splitlines()).translate(_MARKDOWN_ESCAPES) for cell in cells)
+        return "| " + " | ".join(escaped) + " |"
+
+    lines = [table_row(result.columns), "| " + " | ".join("---" for _ in result.columns) + " |"]
+    lines.extend(table_row([row[col] for col in result.columns]) for row in result.rows)
+    return "\n".join(lines)
