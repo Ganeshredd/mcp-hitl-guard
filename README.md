@@ -83,6 +83,9 @@ async def submit_purchase_order(
   ```
 - **Step 2 (Confirmed call):** Re-invoking with `confirmation_token="hitl1..."` verifies the constant-time HMAC signature, 5-minute TTL, caller & workspace binding, **exact SHA-256 canonical arguments hash**, and single-use replay nonce before running `submit_purchase_order`.
 
+See the [signed confirmation tokens guide](docs/tokens.md) for the token lifecycle,
+verification errors and replay-store requirements.
+
 ### 2. Query Untrusted CSV Attachments Safely (`SafeTabularView`)
 
 ```python
