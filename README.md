@@ -159,6 +159,9 @@ result = view.search("6204-2RS bearing", limit=5)
 
 ---
 
+See the [untrusted attachments guide](docs/tabular.md) for CSV/TSV, JSONL
+and XLSX examples, limits and sanitization boundaries.
+
 ## Security Properties
 
 See the [threat model](docs/threat-model.md) for each primitive's trust boundaries,
