@@ -26,6 +26,11 @@ Connecting external AI clients (Claude, Claude Code, VS Code, Cursor, or custom 
 pip install mcp-hitl-guard
 ```
 
+For a runnable offline demonstration, download [quickstart.py](examples/quickstart.py)
+from the [examples directory](examples/) and run `python quickstart.py` after
+installing the package. It creates one synthetic in-memory note only after a simulated
+approval, then rejects replay. A production app must obtain trusted human approval.
+
 ### 1. Protect Mutating MCP Tools (`@guard_mcp_write`)
 
 ```python
